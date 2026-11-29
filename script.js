@@ -24,7 +24,7 @@ document.addEventListener("DOMContentLoaded", () => {
     revealEls.forEach((el) => el.classList.add("is-visible"));
   }
 
-  // Hero moving neural-orbital graphic
+  // Hero moving neural-orbital graphic with z-depth & comet pulses
   const canvas = document.getElementById("heroNetworkCanvas");
   if (canvas) {
     const ctx = canvas.getContext("2d");
@@ -33,22 +33,26 @@ document.addEventListener("DOMContentLoaded", () => {
     let dpr = Math.min(window.devicePixelRatio || 1, 2);
     const pointer = { x: null, y: null };
 
-    const colors = ["#6366f1", "#38bdf8", "#10b981", "#818cf8"];
-    const nodes = Array.from({ length: 26 }, (_, i) => ({
-      x: Math.random(),
-      y: Math.random(),
-      vx: (Math.random() - 0.5) * 0.0014,
-      vy: (Math.random() - 0.5) * 0.0014,
-      r: 2.2 + (i % 3) * 1.1,
-      color: colors[i % colors.length],
-      phase: Math.random() * Math.PI * 2
-    }));
+    const colors = ["#818cf8", "#38bdf8", "#34d399", "#a5b4fc"];
+    const nodes = Array.from({ length: 30 }, (_, i) => {
+      const z = 0.45 + (i % 5) * 0.14;
+      return {
+        x: 0.08 + Math.random() * 0.84,
+        y: 0.1 + Math.random() * 0.8,
+        vx: (Math.random() - 0.5) * 0.0012 * z,
+        vy: (Math.random() - 0.5) * 0.0012 * z,
+        z,
+        r: 1.8 + z * 2.1,
+        color: colors[i % colors.length],
+        phase: Math.random() * Math.PI * 2
+      };
+    });
 
-    const pulses = Array.from({ length: 12 }, (_, i) => ({
+    const pulses = Array.from({ length: 14 }, (_, i) => ({
       from: i % nodes.length,
-      to: (i * 7 + 3) % nodes.length,
+      to: (i * 7 + 5) % nodes.length,
       t: Math.random(),
-      speed: 0.004 + Math.random() * 0.004,
+      speed: 0.0045 + Math.random() * 0.004,
       color: i % 2 === 0 ? "#34d399" : "#38bdf8"
     }));
 
@@ -76,10 +80,21 @@ document.addEventListener("DOMContentLoaded", () => {
     window.addEventListener("resize", resize);
     resize();
 
+    function quadPoint(a, b, t) {
+      const cx = (a.px + b.px) * 0.5 + (a.py - b.py) * 0.12;
+      const cy = (a.py + b.py) * 0.5 + (b.px - a.px) * 0.12;
+      const inv = 1 - t;
+      return {
+        x: inv * inv * a.px + 2 * inv * t * cx + t * t * b.px,
+        y: inv * inv * a.py + 2 * inv * t * cy + t * t * b.py,
+        cx,
+        cy
+      };
+    }
+
     function draw(time) {
       ctx.clearRect(0, 0, width, height);
 
-      // Update nodes
       nodes.forEach((n) => {
         n.x += n.vx;
         n.y += n.vy;
@@ -92,33 +107,34 @@ document.addEventListener("DOMContentLoaded", () => {
           const dx = pointer.x - n.px;
           const dy = pointer.y - n.py;
           const dist = Math.hypot(dx, dy);
-          if (dist < 110 && dist > 1) {
-            n.px += dx * 0.08;
-            n.py += dy * 0.08;
+          if (dist < 130 && dist > 1) {
+            n.px += dx * 0.09 * n.z;
+            n.py += dy * 0.09 * n.z;
           }
         }
       });
 
-      // Draw connections
-      const maxDist = Math.min(width, height) * 0.36;
+      const maxDist = Math.min(width, height) * 0.37;
       for (let i = 0; i < nodes.length; i++) {
         for (let j = i + 1; j < nodes.length; j++) {
           const a = nodes[i];
           const b = nodes[j];
           const dist = Math.hypot(a.px - b.px, a.py - b.py);
           if (dist < maxDist) {
-            const alpha = (1 - dist / maxDist) * 0.38;
+            const alpha = (1 - dist / maxDist) * 0.34 * ((a.z + b.z) * 0.5);
+            const cx = (a.px + b.px) * 0.5 + (a.py - b.py) * 0.12;
+            const cy = (a.py + b.py) * 0.5 + (b.px - a.px) * 0.12;
             ctx.strokeStyle = `rgba(129, 140, 248, ${alpha})`;
-            ctx.lineWidth = 1;
+            ctx.lineWidth = 0.9;
             ctx.beginPath();
             ctx.moveTo(a.px, a.py);
-            ctx.lineTo(b.px, b.py);
+            ctx.quadraticCurveTo(cx, cy, b.px, b.py);
             ctx.stroke();
           }
         }
       }
 
-      // Draw traveling data pulses
+      // Comet-tail data pulses along curved paths
       pulses.forEach((p) => {
         p.t += p.speed;
         if (p.t >= 1) {
@@ -128,28 +144,35 @@ document.addEventListener("DOMContentLoaded", () => {
         }
         const a = nodes[p.from];
         const b = nodes[p.to];
-        const x = a.px + (b.px - a.px) * p.t;
-        const y = a.py + (b.py - a.py) * p.t;
 
-        ctx.beginPath();
-        ctx.arc(x, y, 2.4, 0, Math.PI * 2);
-        ctx.fillStyle = p.color;
-        ctx.shadowColor = p.color;
-        ctx.shadowBlur = 10;
-        ctx.fill();
-        ctx.shadowBlur = 0;
+        for (let step = 4; step >= 0; step--) {
+          const tt = Math.max(0, p.t - step * 0.025);
+          const pt = quadPoint(a, b, tt);
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, 2.5 - step * 0.4, 0, Math.PI * 2);
+          ctx.globalAlpha = 1 - step * 0.2;
+          ctx.fillStyle = p.color;
+          if (step === 0) {
+            ctx.shadowColor = p.color;
+            ctx.shadowBlur = 12;
+          }
+          ctx.fill();
+          ctx.shadowBlur = 0;
+          ctx.globalAlpha = 1;
+        }
       });
 
-      // Draw nodes with gentle pulse
       nodes.forEach((n) => {
-        const pulse = Math.sin(time * 0.0025 + n.phase) * 0.7;
+        const pulse = Math.sin(time * 0.0025 + n.phase) * 0.65;
         ctx.beginPath();
-        ctx.arc(n.px, n.py, Math.max(1.5, n.r + pulse), 0, Math.PI * 2);
+        ctx.arc(n.px, n.py, Math.max(1.4, n.r + pulse), 0, Math.PI * 2);
+        ctx.globalAlpha = 0.45 + n.z * 0.55;
         ctx.fillStyle = n.color;
         ctx.shadowColor = n.color;
-        ctx.shadowBlur = 12;
+        ctx.shadowBlur = 12 * n.z;
         ctx.fill();
         ctx.shadowBlur = 0;
+        ctx.globalAlpha = 1;
       });
 
       requestAnimationFrame(draw);
