@@ -974,9 +974,62 @@ a {
   align-items: center;
 }
 
+.contact-info h1,
 .contact-info h2 {
   font-size: clamp(1.9rem, 3vw, 2.5rem);
   color: #ffffff;
+}
+
+.cta-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+}
+
+.cta-banner h2 {
+  font-size: clamp(1.75rem, 3vw, 2.25rem);
+  color: #ffffff;
+  margin-bottom: 0.45rem;
+}
+
+.cta-banner p {
+  color: var(--text-light-muted);
+  margin: 0;
+}
+
+.briefing-page {
+  min-height: calc(100vh - 180px);
+  display: flex;
+  align-items: center;
+}
+
+.briefing-points {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 1.75rem;
+  display: grid;
+  gap: 0.55rem;
+}
+
+.briefing-points li {
+  padding-left: 1.4rem;
+  position: relative;
+  color: var(--text-light);
+  font-size: 0.94rem;
+}
+
+.briefing-points li::before {
+  content: "✓";
+  position: absolute;
+  left: 0;
+  color: #34d399;
+  font-weight: 700;
+}
+
+.nav-cta.active-tab {
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.35);
 }
 
 .contact-info p {

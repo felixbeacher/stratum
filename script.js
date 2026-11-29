@@ -234,25 +234,25 @@ document.addEventListener("DOMContentLoaded", () => {
   const prefillBtn = document.getElementById("prefillContactBtn");
   if (prefillBtn) {
     prefillBtn.addEventListener("click", () => {
-      const goalField = document.getElementById("goal");
-      if (goalField) {
-        const title = document.getElementById("recTitle").textContent;
-        const timeline = document.getElementById("recTimeline").textContent;
-        goalField.value = `Interested in: ${title} (Org size: ${state.size}, Data maturity: ${state.maturity}, Est. timeline: ${timeline}).`;
-      }
+      const title = document.getElementById("recTitle").textContent;
+      const timeline = document.getElementById("recTimeline").textContent;
+      const summary = `Interested in: ${title} (Org size: ${state.size}, Data maturity: ${state.maturity}, Est. timeline: ${timeline}).`;
+      prefillBtn.setAttribute("href", `briefing.html?pilot=${encodeURIComponent(summary)}`);
     });
   }
 
-  // Role application prefill
-  document.querySelectorAll(".role-apply").forEach((link) => {
-    link.addEventListener("click", () => {
-      const role = link.getAttribute("data-role");
-      const goalField = document.getElementById("goal");
-      if (goalField && role) {
-        goalField.value = `Applying for: ${role}\n\nLink to LinkedIn / GitHub / Portfolio: `;
-      }
-    });
-  });
+  // Prefill briefing form from URL query parameters (on briefing.html)
+  const goalField = document.getElementById("goal");
+  if (goalField && window.location.search) {
+    const params = new URLSearchParams(window.location.search);
+    const pilot = params.get("pilot");
+    const role = params.get("role");
+    if (pilot) {
+      goalField.value = pilot;
+    } else if (role) {
+      goalField.value = `Applying for: ${role}\n\nLink to LinkedIn / GitHub / Portfolio: `;
+    }
+  }
 
   updateEstimator();
 
