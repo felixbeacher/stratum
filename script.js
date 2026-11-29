@@ -24,6 +24,140 @@ document.addEventListener("DOMContentLoaded", () => {
     revealEls.forEach((el) => el.classList.add("is-visible"));
   }
 
+  // Hero moving neural-orbital graphic
+  const canvas = document.getElementById("heroNetworkCanvas");
+  if (canvas) {
+    const ctx = canvas.getContext("2d");
+    let width = 0;
+    let height = 0;
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const pointer = { x: null, y: null };
+
+    const colors = ["#6366f1", "#38bdf8", "#10b981", "#818cf8"];
+    const nodes = Array.from({ length: 26 }, (_, i) => ({
+      x: Math.random(),
+      y: Math.random(),
+      vx: (Math.random() - 0.5) * 0.0014,
+      vy: (Math.random() - 0.5) * 0.0014,
+      r: 2.2 + (i % 3) * 1.1,
+      color: colors[i % colors.length],
+      phase: Math.random() * Math.PI * 2
+    }));
+
+    const pulses = Array.from({ length: 12 }, (_, i) => ({
+      from: i % nodes.length,
+      to: (i * 7 + 3) % nodes.length,
+      t: Math.random(),
+      speed: 0.004 + Math.random() * 0.004,
+      color: i % 2 === 0 ? "#34d399" : "#38bdf8"
+    }));
+
+    function resize() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      width = rect.width;
+      height = rect.height;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    canvas.addEventListener("mousemove", (e) => {
+      const rect = canvas.getBoundingClientRect();
+      pointer.x = e.clientX - rect.left;
+      pointer.y = e.clientY - rect.top;
+    });
+
+    canvas.addEventListener("mouseleave", () => {
+      pointer.x = null;
+      pointer.y = null;
+    });
+
+    window.addEventListener("resize", resize);
+    resize();
+
+    function draw(time) {
+      ctx.clearRect(0, 0, width, height);
+
+      // Update nodes
+      nodes.forEach((n) => {
+        n.x += n.vx;
+        n.y += n.vy;
+        if (n.x < 0.06 || n.x > 0.94) n.vx *= -1;
+        if (n.y < 0.08 || n.y > 0.92) n.vy *= -1;
+        n.px = n.x * width;
+        n.py = n.y * height;
+
+        if (pointer.x !== null) {
+          const dx = pointer.x - n.px;
+          const dy = pointer.y - n.py;
+          const dist = Math.hypot(dx, dy);
+          if (dist < 110 && dist > 1) {
+            n.px += dx * 0.08;
+            n.py += dy * 0.08;
+          }
+        }
+      });
+
+      // Draw connections
+      const maxDist = Math.min(width, height) * 0.36;
+      for (let i = 0; i < nodes.length; i++) {
+        for (let j = i + 1; j < nodes.length; j++) {
+          const a = nodes[i];
+          const b = nodes[j];
+          const dist = Math.hypot(a.px - b.px, a.py - b.py);
+          if (dist < maxDist) {
+            const alpha = (1 - dist / maxDist) * 0.38;
+            ctx.strokeStyle = `rgba(129, 140, 248, ${alpha})`;
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(a.px, a.py);
+            ctx.lineTo(b.px, b.py);
+            ctx.stroke();
+          }
+        }
+      }
+
+      // Draw traveling data pulses
+      pulses.forEach((p) => {
+        p.t += p.speed;
+        if (p.t >= 1) {
+          p.t = 0;
+          p.from = p.to;
+          p.to = Math.floor(Math.random() * nodes.length);
+        }
+        const a = nodes[p.from];
+        const b = nodes[p.to];
+        const x = a.px + (b.px - a.px) * p.t;
+        const y = a.py + (b.py - a.py) * p.t;
+
+        ctx.beginPath();
+        ctx.arc(x, y, 2.4, 0, Math.PI * 2);
+        ctx.fillStyle = p.color;
+        ctx.shadowColor = p.color;
+        ctx.shadowBlur = 10;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+      });
+
+      // Draw nodes with gentle pulse
+      nodes.forEach((n) => {
+        const pulse = Math.sin(time * 0.0025 + n.phase) * 0.7;
+        ctx.beginPath();
+        ctx.arc(n.px, n.py, Math.max(1.5, n.r + pulse), 0, Math.PI * 2);
+        ctx.fillStyle = n.color;
+        ctx.shadowColor = n.color;
+        ctx.shadowBlur = 12;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+      });
+
+      requestAnimationFrame(draw);
+    }
+
+    requestAnimationFrame(draw);
+  }
+
   // Mobile navigation toggle
   const mobileBtn = document.getElementById("mobileMenuBtn");
   const navLinks = document.getElementById("navLinks");
