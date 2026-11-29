@@ -243,6 +243,17 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+  // Role application prefill
+  document.querySelectorAll(".role-apply").forEach((link) => {
+    link.addEventListener("click", () => {
+      const role = link.getAttribute("data-role");
+      const goalField = document.getElementById("goal");
+      if (goalField && role) {
+        goalField.value = `Applying for: ${role}\n\nLink to LinkedIn / GitHub / Portfolio: `;
+      }
+    });
+  });
+
   updateEstimator();
 
   // Contact Form Handling
