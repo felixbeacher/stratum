@@ -309,73 +309,20 @@ a {
 .hero-canvas-frame {
   position: relative;
   width: 100%;
-  height: 390px;
-  background:
-    radial-gradient(circle at 50% 50%, rgba(79, 70, 229, 0.22) 0%, rgba(15, 23, 42, 0.92) 55%, #060911 100%);
-  border-radius: 24px;
-  border: 1px solid rgba(129, 140, 248, 0.35);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.12),
-    var(--shadow-lg),
-    0 0 70px -15px rgba(79, 70, 229, 0.45);
+  height: 380px;
+  background: radial-gradient(circle at 50% 50%, #131c33 0%, #070b14 100%);
+  border-radius: 22px;
+  border: 1px solid rgba(99, 102, 241, 0.32);
+  box-shadow: var(--shadow-lg), 0 0 60px -15px rgba(79, 70, 229, 0.4);
   overflow: hidden;
 }
 
 .hero-canvas-frame canvas {
   position: relative;
-  z-index: 3;
+  z-index: 2;
   width: 100%;
   height: 100%;
   display: block;
-}
-
-.hero-core-emblem {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 68px;
-  height: 68px;
-  transform: translate(-50%, -50%);
-  border-radius: 18px;
-  background: rgba(15, 23, 42, 0.72);
-  backdrop-filter: blur(10px);
-  border: 1px solid rgba(129, 140, 248, 0.4);
-  box-shadow: 0 0 35px rgba(99, 102, 241, 0.45);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 2;
-  pointer-events: none;
-}
-
-.hero-core-emblem svg {
-  width: 38px;
-  height: 38px;
-}
-
-.core-pulse {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 84px;
-  height: 84px;
-  border-radius: 50%;
-  border: 1px solid rgba(16, 185, 129, 0.45);
-  transform: translate(-50%, -50%);
-  z-index: 1;
-  pointer-events: none;
-  animation: sonarPulse 3.6s cubic-bezier(0.16, 1, 0.3, 1) infinite;
-}
-
-@keyframes sonarPulse {
-  0% {
-    transform: translate(-50%, -50%) scale(0.85);
-    opacity: 0.75;
-  }
-  100% {
-    transform: translate(-50%, -50%) scale(2.9);
-    opacity: 0;
-  }
 }
 
 .orbit-ring {
