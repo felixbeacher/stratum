@@ -5,6 +5,25 @@ document.addEventListener("DOMContentLoaded", () => {
     yearEl.textContent = new Date().getFullYear();
   }
 
+  // Scroll reveal animations
+  const revealEls = document.querySelectorAll(".reveal");
+  if ("IntersectionObserver" in window && revealEls.length) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.12 }
+    );
+    revealEls.forEach((el) => observer.observe(el));
+  } else {
+    revealEls.forEach((el) => el.classList.add("is-visible"));
+  }
+
   // Mobile navigation toggle
   const mobileBtn = document.getElementById("mobileMenuBtn");
   const navLinks = document.getElementById("navLinks");
@@ -26,68 +45,68 @@ document.addEventListener("DOMContentLoaded", () => {
   const capabilityData = {
     strategy: {
       badge: "01 / STRATEGY",
-      title: "AI Strategy & Opportunity Roadmapping",
-      lead: "Cut through the hype with an objective, financially grounded 12-month AI blueprint tailored to your P&L and technical reality.",
+      title: "AI Strategy & Roadmapping",
+      lead: "An objective, financially grounded 12-month AI blueprint tailored to your P&L and stack.",
       deliverables: [
-        "Department-by-department workflow audit & time-cost modeling",
-        "Build vs. buy vs. fine-tune decision matrix",
-        "Data readiness & infrastructure gap assessment",
-        "Prioritized 90-day pilot portfolio with projected ROI"
+        "Workflow audit & time-cost modeling",
+        "Build vs. buy vs. fine-tune matrix",
+        "Data readiness & security gap review",
+        "Prioritized 90-day pilot portfolio"
       ],
       timeline: "2–3 Weeks",
-      audience: "C-Suite, VPs of Ops & Engineering"
+      audience: "C-Suite & VP Engineering"
     },
     agents: {
       badge: "02 / AUTOMATION",
-      title: "Custom AI Agents & Workflow Automation",
-      lead: "Deploy reliable multi-step agents that read documents, call internal APIs, update ERP/CRM records, and escalate edge cases to humans.",
+      title: "Custom Agents & Workflow Automation",
+      lead: "Reliable multi-step agents wired into your ERP, CRM, and internal APIs with human-in-the-loop controls.",
       deliverables: [
-        "Tool-calling agent architectures with deterministic guardrails",
-        "Native integrations for Salesforce, SAP, Jira, Slack & custom APIs",
-        "Human-in-the-loop approval queues for high-stakes actions",
-        "Automated fallback & retry logic for production reliability"
+        "Tool-calling agents with deterministic guardrails",
+        "Native Salesforce, SAP, Jira & Slack integrations",
+        "Approval queues for high-stakes actions",
+        "Production retry & fallback logic"
       ],
       timeline: "6–10 Weeks",
-      audience: "Operations, Supply Chain & RevOps"
+      audience: "Operations & RevOps"
     },
     rag: {
       badge: "03 / KNOWLEDGE",
-      title: "Enterprise Knowledge & Retrieval (RAG)",
-      lead: "Turn scattered PDFs, wikis, policies, and databases into an instant, permission-aware answer engine with verifiable citations.",
+      title: "Enterprise Knowledge & RAG",
+      lead: "Turn scattered docs, wikis, and databases into an instant, permission-aware answer engine with citations.",
       deliverables: [
-        "Hybrid semantic + keyword search pipelines with reranking",
-        "Strict document-level ACL & role-based access enforcement",
-        "Inline source citations to eliminate hallucination risk",
-        "Automated ingestion connectors (SharePoint, Confluence, Drive, SQL)"
+        "Hybrid semantic + keyword search with reranking",
+        "Document-level ACL & role-based access",
+        "Inline source citations to prevent hallucinations",
+        "Connectors for SharePoint, Confluence, Drive & SQL"
       ],
       timeline: "4–8 Weeks",
-      audience: "Legal, Research, Support & Engineering"
+      audience: "Legal, Research & Support"
     },
     governance: {
       badge: "04 / GOVERNANCE",
-      title: "AI Governance, Evals & MLOps",
-      lead: "Ship AI with confidence using automated evaluation harnesses, cost/latency telemetry, and enterprise security controls.",
+      title: "Governance, Evals & MLOps",
+      lead: "Ship AI with automated evaluation harnesses, cost/latency telemetry, and enterprise security controls.",
       deliverables: [
-        "Golden-dataset evaluation suites & regression testing in CI/CD",
-        "Prompt injection defense, PII redaction & output guardrails",
-        "Token cost optimization, caching & model routing",
-        "Compliance documentation aligned with SOC2 & EU AI Act"
+        "Golden-dataset evals & CI/CD regression tests",
+        "Prompt injection defense & PII redaction",
+        "Token cost optimization & model routing",
+        "SOC2 & EU AI Act compliance readiness"
       ],
       timeline: "3–6 Weeks",
-      audience: "CTO, CISO & Platform Engineering"
+      audience: "CTO, CISO & Platform Teams"
     },
     enablement: {
       badge: "05 / ENABLEMENT",
-      title: "Workforce Enablement & Change Management",
-      lead: "Technology only creates value when your people use it. We equip your teams to build, operate, and champion AI internally.",
+      title: "Workforce Enablement",
+      lead: "Equip your executives, engineers, and frontline teams to build, operate, and champion AI internally.",
       deliverables: [
         "Executive AI literacy & governance briefings",
         "Hands-on engineering workshops (RAG, agents, evals)",
-        "Role-specific playbooks for non-technical departments",
-        "Internal AI Champion network setup & office hours"
+        "Role-specific playbooks for non-technical teams",
+        "Internal AI Champion network setup"
       ],
       timeline: "2–4 Weeks",
-      audience: "All Business Units & HR / L&D"
+      audience: "All Business Units & L&D"
     }
   };
 
@@ -116,7 +135,7 @@ document.addEventListener("DOMContentLoaded", () => {
             ${data.deliverables.map((item) => `<li>${item}</li>`).join("")}
           </ul>
           <div class="cap-meta">
-            <div><span class="meta-label">Typical Timeline</span><strong>${data.timeline}</strong></div>
+            <div><span class="meta-label">Timeline</span><strong>${data.timeline}</strong></div>
             <div><span class="meta-label">Ideal For</span><strong>${data.audience}</strong></div>
           </div>
         `;
@@ -134,22 +153,22 @@ document.addEventListener("DOMContentLoaded", () => {
   const focusProfiles = {
     ops: {
       title: "Enterprise RAG & Support Triage Copilot",
-      summary: "Deploy a cited knowledge assistant and automated ticket-routing pipeline that resolves tier-1 inquiries and drafts complex responses.",
+      summary: "Deploy a cited knowledge assistant and ticket-routing pipeline.",
       hoursBase: { growth: "4,500+ hrs", midmarket: "14,000+ hrs", enterprise: "45,000+ hrs" }
     },
     knowledge: {
-      title: "Permission-Aware Internal Knowledge Engine",
-      summary: "Unify SharePoint, Confluence, PDFs, and internal wikis into a single cited search & synthesis interface with strict access controls.",
+      title: "Permission-Aware Knowledge Engine",
+      summary: "Unify SharePoint, Confluence, and PDFs into a cited search interface.",
       hoursBase: { growth: "3,800+ hrs", midmarket: "12,500+ hrs", enterprise: "38,000+ hrs" }
     },
     engineering: {
-      title: "Automated QA, PR Review & Legacy Migration Agents",
-      summary: "Accelerate delivery with repo-aware coding assistants, automated test generation, and CI/CD evaluation pipelines.",
+      title: "QA, PR Review & Migration Agents",
+      summary: "Accelerate delivery with repo-aware assistants and automated CI/CD evals.",
       hoursBase: { growth: "3,200+ hrs", midmarket: "10,500+ hrs", enterprise: "32,000+ hrs" }
     },
     finance: {
-      title: "Contract, Compliance & Document Extraction Pipeline",
-      summary: "Extract structured clauses, flag policy deviations, and route high-risk exceptions to legal or finance reviewers with full audit trails.",
+      title: "Contract & Compliance Extraction Pipeline",
+      summary: "Extract clauses, flag deviations, and route exceptions with full audit trails.",
       hoursBase: { growth: "2,900+ hrs", midmarket: "9,800+ hrs", enterprise: "29,000+ hrs" }
     }
   };
@@ -159,19 +178,19 @@ document.addEventListener("DOMContentLoaded", () => {
       badge: "Readiness: Foundation",
       timeline: "8–10 Weeks",
       milestone: "Data & Workflow Audit",
-      note: "We'll start by connecting your core document stores so you can ship value without a multi-year warehouse overhaul."
+      note: "Connects core document stores without waiting for a warehouse overhaul."
     },
     cloud: {
       badge: "Readiness: High",
       timeline: "6–8 Weeks",
-      milestone: "2-Week Workflow Audit",
-      note: "With cloud SaaS APIs in place, you can move directly to a production pilot with live telemetry."
+      milestone: "2-Week Audit",
+      note: "Uses your existing cloud APIs to ship a live production pilot fast."
     },
     warehouse: {
       badge: "Readiness: Accelerated",
       timeline: "4–6 Weeks",
-      milestone: "Architecture & Pilot Sprint",
-      note: "Your unified data layer enables rapid deployment of multi-step agents and automated evaluation harnesses."
+      milestone: "Pilot Sprint",
+      note: "Leverages your unified data layer for rapid multi-step agent rollout."
     }
   };
 
@@ -245,13 +264,13 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
       }
 
-      const subject = encodeURIComponent(`AI Transformation Discovery Request — ${company}`);
+      const subject = encodeURIComponent(`Stratum AI Briefing Request — ${company}`);
       const body = encodeURIComponent(
-        `Name: ${name}\nWork Email: ${email}\nCompany: ${company}\nRole: ${role || "N/A"}\n\nTransformation Goals:\n${goal || "General executive briefing"}`
+        `Name: ${name}\nWork Email: ${email}\nCompany: ${company}\nRole: ${role || "N/A"}\n\nTarget Workflows:\n${goal || "Executive briefing"}`
       );
 
       formStatus.className = "form-status success";
-      formStatus.innerHTML = `Brief prepared for <strong>${name}</strong> (${company}). <a href="mailto:hello@strata-ai.example?subject=${subject}&body=${body}" style="text-decoration:underline;color:#34d399;">Open in your email client</a> to send directly.`;
+      formStatus.innerHTML = `Brief prepared for <strong>${name}</strong> (${company}). <a href="mailto:hello@stratum.example?subject=${subject}&body=${body}" style="text-decoration:underline;color:#34d399;">Open in email client</a>.`;
     });
   }
 });
